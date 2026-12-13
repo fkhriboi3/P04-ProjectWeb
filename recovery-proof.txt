@@ -1,0 +1,4 @@
+Nama : Muhammad Fakhri Boiratan
+NIM : 2604017
+Bukti : Project berhasil dipulihkan dari remote repository.
+Penjelasan : File ini dibuat dari working copy hasil clone pada Pertemuan 4.
