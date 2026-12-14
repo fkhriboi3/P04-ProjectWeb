@@ -1,35 +1,77 @@
-* {
+
+*, *::before, *::after {
     box-sizing: border-box;
 }
 
-body {
+html, body {
     margin: 0;
+    padding: 0;
+}
+
+body {
     font-family: Arial, sans-serif;
     color: #1f2937;
     background: #35d8a2;
     line-height: 1.6;
 }
 
+
 img {
     max-width: 100%;
     height: auto;
+    display: block;
 }
+
+figure {
+    margin: 0 0 1rem;
+}
+
+.container {
+    width: min(100% - 32px, 1100px);
+    margin-left: 32px;   /* ubah ke 16px jika ingin lebih mepet kiri */
+    margin-right: auto;
+}
+
+
+header {
+    width: 100%;
+    background: #17365d;
+    color: white;
+    padding: 2rem 0;
+}
+
+header h1 {
+    color: white;
+}
+
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    background: white;
+    padding: 0.85rem 1.25rem;
+    border-radius: 8px;
+    margin-top: 1.25rem;
+}
+
+nav a {
+    color: #17365d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
 
 main {
-    width: min(92%, 900px);
-    margin: 0 auto;
-    padding: 2rem 0 3rem;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
 }
 
-.container{
-    width: min(92%, 900px);
-    margin: 0 auto;
-    padding: 2rem 0 3rem;
-}
-
-h1,
-h2,
-h3 {
+h1, h2, h3 {
     color: #17365d;
     line-height: 1.2;
 }
@@ -44,51 +86,42 @@ h2 {
     margin-bottom: 0.75rem;
 }
 
+.card h2:first-child,
+.card h3 {
+    margin-top: 0;
+}
+
 p {
     margin-top: 0;
 }
 
-header {
-    background: #17365d;
-    color: white;
-    padding: 2rem 4%;
-}
-
-header h1 {
-    color: white;
-}
-
-nav {
-    background: white;
-    padding: 0.75rem 4%;
-    border-bottom: 1px solid #dbe2ea;
-}
-
-nav a {
-    color: #17365d;
-    font-weight: 700;
-    text-decoration: none;
-    margin-right: 1rem;
-}
-
-nav a:hover {
-    text-decoration: underline;
-}
 
 footer {
+    width: 100%;
     background: #dbe2ea;
-    padding: 1.25rem 4%;
+    padding: 1.25rem 0;
+}
+
+.card-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: stretch;
 }
 
 .card {
+    flex: 1 1 240px; /* 4 kartu sejajar di desktop, turun otomatis di layar kecil */
+
+    /* Tampilan kotak putih */
     background: white;
     border: 1px solid #a2abb6;
     border-radius: 10px;
     padding: 1.25rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
 }
 
-section p {
+/* Warna teks isi kartu (termasuk article#tujuan) */
+.card p {
     color: #374151;
 }
 
@@ -101,9 +134,36 @@ section p {
 }
 
 .note {
-    border-left: 4px solid #17365d;
+    border-left: 4px solid #c07a00;
 }
 
-.note {
-    border-left-color: #c07a00;
+
+@media (max-width: 700px) {
+    .container {
+        width: auto;
+        margin-left: 16px;
+        margin-right: 16px;
+    }
+
+    header {
+        padding: 1.5rem 0;
+    }
+
+    nav {
+        flex-direction: row;      /* tetap sejajar, boleh membungkus */
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 0.65rem 0.9rem;
+        width: fit-content;       /* kotak putih mengikuti panjang isi */
+        max-width: 100%;
+    }
+
+    nav a {
+        width: auto;              /* jangan dipaksa 100% */
+        padding: 0.25rem 0;
+    }
+
+    .card {
+        flex: 1 1 100%;
+    }
 }
