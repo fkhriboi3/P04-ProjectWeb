@@ -1,49 +1,38 @@
-console.log("JavaScript Pertemuan 6 aktif"); 
+console.log("JavaScript Pertemuan 8 aktif");
 
-const eventName = "TechStarter Day";
+const STORAGE_KEY = "techstarter.registrations.v1";
 const maxSeats = 40;
-let registered = 27;
 
-console.log(eventName);
-console.log(maxSeats);
-console.log(registered);
+function loadRegistrations() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) return [];
 
-const remaining = maxSeats - registered;
-console.log(`Sisa kursi: ${remaining}`);
-
-const requested = 2; 
- 
-if (requested <= remaining) { 
-  console.log("Permintaan dapat dilayani"); 
-} else { 
-  console.log("Kursi tidak cukup"); 
-} 
-
-function checkSeats(requested) { 
-  const remaining = maxSeats - registered; 
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error("Data localStorage tidak valid:", error);
+    return [];
+  }
 }
-function registerSeats(requested) { 
-  const remaining = maxSeats - registered; 
- 
-  if (!Number.isInteger(requested) || requested <= 0) { 
-    return "Input tidak valid."; 
-  } 
- 
-  if (requested > remaining) { 
-    return `Gagal. Hanya tersisa ${remaining} kursi.`; 
-  } 
- 
-  registered = registered + requested; 
-  return `Berhasil. Total terdaftar sekarang ${registered}.`; 
-} 
 
-const seatForm = document.querySelector("#seatForm");
+function saveRegistrations() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(registrations));
+}
+
+let registrations = loadRegistrations();
+let editingId = null;
+
+const registrationForm = document.querySelector("#registrationForm");
+const participantNameInput = document.querySelector("#participantName");
 const seatRequestInput = document.querySelector("#seatRequest");
 const seatMessage = document.querySelector("#seatMessage");
+const registrationSummary = document.querySelector("#registrationSummary");
+const registrationList = document.querySelector("#registrationList");
 
-console.log(seatForm);
-console.log(seatRequestInput);
-console.log(seatMessage);
+function getUsedSeats() {
+  return registrations.reduce((total, item) => total + Number(item.seats || 0), 0);
+}
 
 function setStatus(message, type) {
   seatMessage.textContent = message;
@@ -51,29 +40,108 @@ function setStatus(message, type) {
   seatMessage.classList.add(type);
 }
 
-seatForm.addEventListener("submit", function (event) {
-  event.preventDefault();
+function renderRegistrations() {
+  registrationList.replaceChildren();
 
-  const rawValue = seatRequestInput.value;
-  const requested = Number(rawValue);
+  for (const item of registrations) {
+    const li = document.createElement("li");
+    li.textContent = `${item.name} : ${item.seats} kursi`;
 
-  console.log(rawValue, typeof rawValue);
-  console.log(requested, typeof requested);
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", function () {
+      startEdit(item);
+    });
 
-  const remaining = maxSeats - registered;
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Hapus";
+    deleteButton.addEventListener("click", function () {
+      deleteRegistration(item.id);
+    });
 
-  if (!Number.isInteger(requested) || requested <= 0) {
-    setStatus("Masukkan jumlah kursi bulat lebih dari 0.", "error");
-    return;
+    li.appendChild(document.createTextNode(" "));
+    li.appendChild(editButton);
+    li.appendChild(document.createTextNode(" "));
+    li.appendChild(deleteButton);
+
+    registrationList.appendChild(li);
   }
 
-  if (requested <= remaining) {
-    setStatus(`Tersedia. Masih ada ${remaining} kursi.`, "success");
-  } else {
-    setStatus(`Tidak cukup. Sisa kursi hanya ${remaining}.`, "error");
-  }
-});
+  const used = getUsedSeats();
+  registrationSummary.textContent =
+    `${registrations.length} registrasi • ${used}/${maxSeats} kursi terpakai • sisa ${maxSeats - used}`;
+}
 
-seatRequestInput.addEventListener("input", function () {
-  setStatus("Nilai berubah. Tekan Cek Kursi untuk memeriksa.", "neutral");
-});
+function deleteRegistration(id) {
+  registrations = registrations.filter((item) => item.id !== id);
+  saveRegistrations();
+  renderRegistrations();
+  setStatus("Registrasi dihapus.", "success");
+}
+
+function startEdit(item) {
+  editingId = item.id;
+  participantNameInput.value = item.name;
+  seatRequestInput.value = item.seats;
+  participantNameInput.focus();
+  setStatus("Mode edit aktif. Ubah data lalu tekan Simpan.", "neutral");
+}
+
+if (registrationForm) {
+  registrationForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const name = participantNameInput.value.trim();
+    const seats = Number(seatRequestInput.value);
+
+    console.log("Submit terdeteksi:", { name, seats, editingId });
+
+    if (name.length < 2) {
+      setStatus("Nama minimal 2 karakter.", "error");
+      return;
+    }
+
+    if (!Number.isInteger(seats) || seats <= 0) {
+      setStatus("Jumlah kursi harus bilangan bulat positif.", "error");
+      return;
+    }
+
+    const isEditing = editingId !== null;
+
+    const usedExcludingCurrent = isEditing
+      ? registrations
+          .filter((item) => item.id !== editingId)
+          .reduce((total, item) => total + Number(item.seats || 0), 0)
+      : getUsedSeats();
+
+    if (usedExcludingCurrent + seats > maxSeats) {
+      setStatus("Kursi tidak mencukupi.", "error");
+      return;
+    }
+
+    if (!isEditing) {
+      registrations.push({ id: Date.now(), name, seats });
+      setStatus("Registrasi ditambahkan.", "success");
+    } else {
+      const index = registrations.findIndex((item) => item.id === editingId);
+      if (index !== -1) {
+        registrations[index] = { ...registrations[index], name, seats };
+      }
+      editingId = null;
+      setStatus("Registrasi diperbarui.", "success");
+    }
+
+    saveRegistrations();
+    renderRegistrations();
+    registrationForm.reset();
+
+    console.log("Setelah simpan:", registrations);
+    console.log("Isi localStorage:", localStorage.getItem(STORAGE_KEY));
+  });
+} else {
+  console.error("Form #registrationForm tidak ditemukan di HTML.");
+}
+
+renderRegistrations();
