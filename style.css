@@ -28,7 +28,7 @@ figure {
 
 .container {
     width: min(100% - 32px, 1100px);
-    margin-left: 32px;   /* ubah ke 16px jika ingin lebih mepet kiri */
+    margin-left: 32px;  
     margin-right: auto;
 }
 
@@ -110,7 +110,7 @@ footer {
 }
 
 .card {
-    flex: 1 1 240px; /* 4 kartu sejajar di desktop, turun otomatis di layar kecil */
+    flex: 1 1 240px; 
 
     /* Tampilan kotak putih */
     background: white;
@@ -120,7 +120,7 @@ footer {
     margin-bottom: 0;
 }
 
-/* Warna teks isi kartu (termasuk article#tujuan) */
+
 .card p {
     color: #374151;
 }
@@ -150,16 +150,16 @@ footer {
     }
 
     nav {
-        flex-direction: row;      /* tetap sejajar, boleh membungkus */
+        flex-direction: row;     
         flex-wrap: wrap;
         gap: 8px 14px;
         padding: 0.65rem 0.9rem;
-        width: fit-content;       /* kotak putih mengikuti panjang isi */
+        width: fit-content;       
         max-width: 100%;
     }
 
     nav a {
-        width: auto;              /* jangan dipaksa 100% */
+        width: auto;             
         padding: 0.25rem 0;
     }
 
@@ -167,3 +167,14 @@ footer {
         flex: 1 1 100%;
     }
 }
+
+.status { 
+  padding: 0.75rem 1rem; 
+  border-radius: 0.75rem; 
+  border: 1px solid currentColor; 
+  background: white;
+} 
+ 
+.status.neutral { opacity: 0.8; } 
+.status.success { font-weight: 700; } 
+.status.error { font-weight: 700; } 
